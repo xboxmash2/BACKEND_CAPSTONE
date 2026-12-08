@@ -35,26 +35,35 @@ Open the Vite URL (normally `http://localhost:5173`).
 
 ## Deploy online (Render + MongoDB Atlas)
 
-The included `render.yaml` sets up the API and website as two Render services. The free Render API service may go to sleep after inactivity, so its first request after a while can take a little longer.
+The app is deployed as two Render services: a Web Service for the API and a Static Site for the website. The free Render API service may sleep after inactivity, so its first request after a while can take a little longer.
 
 ### Before you start
 
-1. Put this project in a GitHub repository that you can access from Render. Render deploys from GitHub; it cannot deploy files that only exist on your computer.
-2. Create a free MongoDB Atlas account and a database cluster.
-3. In Atlas, create a database user with a password, then add a network access rule allowing connections from `0.0.0.0/0`. Use a strong database password and do not reuse your personal password. This network rule allows Render's changing server addresses to connect; protect access with the database username and password.
-4. In Atlas, choose **Connect** → **Drivers** and copy the connection string. Replace `<password>` with the database user's password and add `/edunexus` before any `?` options. Keep this connection string private.
+1. Create a free MongoDB Atlas account and database cluster.
+2. In Atlas, create a database user with a strong, unique password. Add a network access rule for `0.0.0.0/0` so Render's changing server addresses can connect.
+3. In Atlas, open the cluster's **Connect** → **Drivers**, choose **Node.js**, and copy the connection string. Replace its username/password placeholders and add `/edunexus` before any `?` options. Keep this string private.
 
-### Deploy
+### Deploy the API
 
-1. Sign in to Render using the GitHub account that contains this project.
-2. Choose **New** → **Blueprint**, select the project repository, and let Render read `render.yaml`.
-3. When prompted, enter the Atlas connection string for `MONGO_URI`. Render generates `JWT_SECRET` automatically. Do not put either value in the frontend or commit them to GitHub.
-4. Select **Apply** and wait for both services to finish deploying.
-5. Open `https://edunexus-app.onrender.com`. The API health check is at `https://edunexus-api.onrender.com/api/health`.
+1. Sign in to Render using the GitHub account that can access this repository.
+2. Choose **New Web Service**, connect `xboxmash2/BACKEND_CAPSTONE`, and select the `main` branch.
+3. Set **Name** to `edunexus-api`, **Root Directory** to `server`, **Build Command** to `npm install`, and **Start Command** to `npm start`.
+4. Add these environment variables:
+   - `MONGO_URI`: the Atlas connection string
+   - `JWT_SECRET`: a long, random secret
+   - `CLIENT_URL`: `https://edunexus-app.onrender.com`
+5. Create the service and wait for it to deploy.
 
-The Blueprint uses the service names `edunexus-api` and `edunexus-app`, which determine those URLs. If Render says either name is unavailable and you change it, also update the matching URL in `render.yaml` (`CLIENT_URL` for the website URL and `VITE_API_URL` for the API URL), then redeploy.
+### Deploy the website
 
-If you prefer a different host, or want to use a custom domain, the corresponding environment values must be updated too. Never send database passwords or secret values in chat.
+1. In Render, choose **New Static Site** and connect the same repository and `main` branch.
+2. Set **Name** to `edunexus-app`, **Root Directory** to `client`, **Build Command** to `npm install && npm run build`, and **Publish Directory** to `dist`.
+3. Add the environment variable `VITE_API_URL` with value `https://edunexus-api.onrender.com/api`.
+4. Add a rewrite rule from `/*` to `/index.html` so frontend routes work after refreshing the page, then create the site.
+
+If either service name is unavailable and you choose a different one, update the corresponding `CLIENT_URL` or `VITE_API_URL` value to match its Render URL. Never share or commit database credentials or JWT secrets.
+
+The API health check is at `https://edunexus-api.onrender.com/api/health`.
 
 ## First admin account
 Register normally, then promote your account in MongoDB:
