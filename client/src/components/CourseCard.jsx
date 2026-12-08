@@ -1,0 +1,5 @@
+import {Link} from 'react-router-dom';
+import {Clock3,BookOpen,ArrowUpRight} from 'lucide-react';
+export default function CourseCard({course}){
+ return <article className="course-card"><div className="course-cover" style={{backgroundImage:`linear-gradient(120deg,rgba(14,24,43,.12),rgba(14,24,43,.72)),url(${course.thumbnail||'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=900'})`}}><span className="pill light">{course.level||'Beginner'}</span></div><div className="course-body"><span className="eyebrow">{course.category}</span><h3>{course.title}</h3><p>{course.description?.slice(0,105)}{course.description?.length>105?'…':''}</p><div className="course-meta"><span><BookOpen size={14}/> Structured lessons</span><span><Clock3 size={14}/> Self paced</span></div><div className="course-footer"><span className="instructor-name">By {course.instructorId?.name||'EduNexus Instructor'}</span><Link className="round-arrow" to={`/courses/${course._id}`}><ArrowUpRight size={18}/></Link></div></div></article>
+}
